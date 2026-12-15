@@ -575,8 +575,18 @@ pub async fn load_and_sort_new_transactions(
     dataset: &Table,
     source: TransactionReadSource,
 ) -> Result<(Table, Vec<(u64, Arc<Transaction>)>)> {
+    load_and_trace_new_transactions(dataset, source, None).await
+}
+
+/// [`load_and_sort_new_transactions`], also folding every new version's
+/// manifest into `tracer`, as a commit does for its coverage repair.
+pub async fn load_and_trace_new_transactions(
+    dataset: &Table,
+    source: TransactionReadSource,
+    tracer: Option<&mut Tracer>,
+) -> Result<(Table, Vec<(u64, Arc<Transaction>)>)> {
     let (dataset, transactions, _) =
-        load_and_sort_new_transactions_with_location(dataset, source, None).await?;
+        load_and_sort_new_transactions_with_location(dataset, source, tracer).await?;
     Ok((dataset, transactions))
 }
 
